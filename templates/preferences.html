@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+
+{% block title %}Personalized Podcast Digest - Preferences{% endblock %}
+
+{% block extra_css %}
+<style>
+    .topic-badge, .speaker-badge {
+        display: inline-block;
+        background-color: var(--secondary-color);
+        color: white;
+        border-radius: 20px;
+        padding: 0.5rem 1rem;
+        margin: 0.25rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .topic-badge .remove-btn, .speaker-badge .remove-btn {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .preference-section {
+        background-color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="section-title">Your Preferences</h1>
+        <p class="lead">
+            Select your favorite topics and speakers to personalize your podcast digest.
+        </p>
+    </div>
+</div>
+
+<form method="post" action="/preferences">
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="preference-section">
+                <h2 class="h4 mb-4"><i class="bi bi-tags me-2 text-primary"></i>Topics of Interest</h2>
+                
+                <div class="mb-4">
+                    <label for="topicInput" class="form-label">Add a topic:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="topicInput" placeholder="e.g., Artificial Intelligence, Climate Change">
+                        <button type="button" class="btn btn-primary" id="addTopicBtn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                    </div>
+                    <div class="form-text">Enter topics you're interested in hearing about.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Your selected topics:</label>
+                    <div id="selectedTopics" class="mt-2">
+                        <!-- Topics will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <button type="button" id="getRecommendationsBtn" class="btn btn-outline-primary" style="display: none;">
+                        <i class="bi bi-magic"></i> Get Recommendations
+                    </button>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Suggested topics:</label>
+                    <div class="mt-2">
+                        <span class="topic-badge suggested-topic" data-topic="Technology">Technology <i class="bi bi-plus-circle add-suggested"></i></span>
+                        <span class="topic-badge suggested-topic" data-topic="Science">Science <i class="bi bi-plus-circle add-suggested"></i></span>
+                        <span class="topic-badge suggested-topic" data-topic="Business">Business <i class="bi bi-plus-circle add-suggested"></i></span>
+                        <span class="topic-badge suggested-topic" data-topic="Politics">Politics <i class="bi bi-plus-circle add-suggested"></i></span>
+                        <span class="topic-badge suggested-topic" data-topic="Health">Health <i class="bi bi-plus-circle add-suggested"></i></span>
+                    </div>
+                </div>
+                
+                <!-- Hidden input to store topics -->
+                <div id="topicsContainer"></div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="preference-section">
+                <h2 class="h4 mb-4"><i class="bi bi-people me-2 text-primary"></i>Favorite Speakers</h2>
+                
+                <div class="mb-4">
+                    <label for="podcastSearch" class="form-label">Search for podcasts:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="podcastSearch" placeholder="Search for a podcast...">
+                        <button type="button" class="btn btn-primary" id="searchPodcastBtn">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="podcastResults" class="mb-4" style="display: none;">
+                    <label class="form-label">Search results:</label>
+                    <div class="list-group podcast-list">
+                        <!-- Podcast results will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div id="recommendedPodcastsSection" class="mb-4" style="display: none;">
+                    <label class="form-label"><i class="bi bi-star-fill text-warning me-2"></i>Recommended podcasts based on your topics:</label>
+                    <div id="recommendedPodcasts" class="list-group podcast-list mt-2">
+                        <!-- Recommended podcasts will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="speakerInput" class="form-label">Add a speaker:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="speakerInput" placeholder="e.g., Lex Fridman, Tim Ferriss">
+                        <button type="button" class="btn btn-primary" id="addSpeakerBtn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                    </div>
+                    <div class="form-text">Enter speakers you're interested in hearing from.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Your selected speakers:</label>
+                    <div id="selectedSpeakers" class="mt-2">
+                        <!-- Speakers will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div id="recommendedSpeakersSection" class="mb-4" style="display: none;">
+                    <label class="form-label"><i class="bi bi-star-fill text-warning me-2"></i>Recommended speakers based on your topics:</label>
+                    <div id="recommendedSpeakers" class="mt-2">
+                        <!-- Recommended speakers will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Hidden input to store speakers -->
+                <div id="speakersContainer"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-4 mb-5">
+        <button type="submit" class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-check-circle me-2"></i>Save Preferences
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Topics functionality
+        const topicInput = document.getElementById('topicInput');
+        const addTopicBtn = document.getElementById('addTopicBtn');
+        const selectedTopics = document.getElementById('selectedTopics');
+        const topicsContainer = document.getElementById('topicsContainer');
+        const getRecommendationsBtn = document.getElementById('getRecommendationsBtn');
+        
+        // Speakers functionality
+        const speakerInput = document.getElementById('speakerInput');
+        const addSpeakerBtn = document.getElementById('addSpeakerBtn');
+        const selectedSpeakers = document.getElementById('selectedSpeakers');
+        const speakersContainer = document.getElementById('speakersContainer');
+        
+        // Podcast search functionality
+        const podcastSearch = document.getElementById('podcastSearch');
+        const searchPodcastBtn = document.getElementById('searchPodcastBtn');
+        const podcastResults = document.getElementById('podcastResults');
+        const recommendedPodcastsSection = document.getElementById('recommendedPodcastsSection');
+        const recommendedPodcasts = document.getElementById('recommendedPodcasts');
+        const recommendedSpeakersSection = document.getElementById('recommendedSpeakersSection');
+        const recommendedSpeakers = document.getElementById('recommendedSpeakers');
+        
+        // Add topic function
+        function addTopic(topic) {
+            if (!topic.trim()) return;
+            
+            // Check if topic already exists
+            const existingTopics = Array.from(selectedTopics.querySelectorAll('.topic-badge'))
+                .map(badge => badge.dataset.topic);
+            
+            if (existingTopics.includes(topic)) return;
+            
+            // Create topic badge
+            const topicBadge = document.createElement('span');
+            topicBadge.className = 'topic-badge';
+            topicBadge.dataset.topic = topic;
+            topicBadge.innerHTML = `${topic} <i class="bi bi-x-circle remove-btn"></i>`;
+            
+            // Add remove functionality
+            topicBadge.querySelector('.remove-btn').addEventListener('click', function() {
+                topicBadge.remove();
+                updateHiddenInputs();
+                toggleGetRecommendationsButton();
+            });
+            
+            selectedTopics.appendChild(topicBadge);
+            topicInput.value = '';
+            
+            updateHiddenInputs();
+            toggleGetRecommendationsButton();
+        }
+        
+        // Add speaker function
+        function addSpeaker(speaker) {
+            if (!speaker.trim()) return;
+            
+            // Check if speaker already exists
+            const existingSpeakers = Array.from(selectedSpeakers.querySelectorAll('.speaker-badge'))
+                .map(badge => badge.dataset.speaker);
+            
+            if (existingSpeakers.includes(speaker)) return;
+            
+            // Create speaker badge
+            const speakerBadge = document.createElement('span');
+            speakerBadge.className = 'speaker-badge';
+            speakerBadge.dataset.speaker = speaker;
+            speakerBadge.innerHTML = `${speaker} <i class="bi bi-x-circle remove-btn"></i>`;
+            
+            // Add remove functionality
+            speakerBadge.querySelector('.remove-btn').addEventListener('click', function() {
+                speakerBadge.remove();
+                updateHiddenInputs();
+            });
+            
+            selectedSpeakers.appendChild(speakerBadge);
+            speakerInput.value = '';
+            
+            updateHiddenInputs();
+        }
+        
+        // Update hidden inputs for form submission
+        function updateHiddenInputs() {
+            // Update topics
+            topicsContainer.innerHTML = '';
+            const topics = Array.from(selectedTopics.querySelectorAll('.topic-badge'))
+                .map(badge => badge.dataset.topic);
+            
+            topics.forEach(topic => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'topics';
+                input.value = topic;
+                topicsContainer.appendChild(input);
+            });
+            
+            // Update speakers
+            speakersContainer.innerHTML = '';
+            const speakers = Array.from(selectedSpeakers.querySelectorAll('.speaker-badge'))
+                .map(badge => badge.dataset.speaker);
+            
+            speakers.forEach(speaker => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'speakers';
+                input.value = speaker;
+                speakersContainer.appendChild(input);
+            });
+        }
+        
+        // Search for podcasts
+        function searchPodcasts(query) {
+            if (!query.trim()) return;
+            
+            // Show loading state
+            podcastResults.style.display = 'block';
+            const podcastList = podcastResults.querySelector('.podcast-list');
+            podcastList.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Searching podcasts...</p></div>';
+            
+            // Fetch podcasts from API
+            fetch(`/api/podcasts?query=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    podcastList.innerHTML = '';
+                    
+                    if (data.length === 0) {
+                        podcastList.innerHTML = '<div class="text-center py-3">No podcasts found. Try a different search term.</div>';
+                        return;
+                    }
+                    
+                    data.forEach(podcast => {
+                        const podcastItem = document.createElement('a');
+                        podcastItem.href = '#';
+                        podcastItem.className = 'list-group-item list-group-item-action d-flex align-items-center';
+                        podcastItem.dataset.podcastId = podcast.id;
+                        
+                        const imageUrl = podcast.image || 'https://via.placeholder.com/50';
+                        
+                        podcastItem.innerHTML = `
+                            <img src="${imageUrl}" alt="${podcast.title}" class="me-3" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                            <div>
+                                <h6 class="mb-1">${podcast.title}</h6>
+                                <p class="mb-0 small text-muted">${podcast.publisher || 'Unknown publisher'}</p>
+                            </div>
+                        `;
+                        
+                        podcastItem.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            fetchPodcastSpeakers(podcast.id);
+                        });
+                        
+                        podcastList.appendChild(podcastItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error searching podcasts:', error);
+                    podcastList.innerHTML = '<div class="text-center py-3">Error searching podcasts. Please try again.</div>';
+                });
+        }
+        
+        // Fetch speakers from a podcast
+        function fetchPodcastSpeakers(podcastId) {
+            const podcastList = podcastResults.querySelector('.podcast-list');
+            podcastList.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading speakers...</p></div>';
+            
+            // Fetch speakers from API
+            fetch(`/api/speakers?podcast_id=${encodeURIComponent(podcastId)}`)
+                .then(response => response.json())
+                .then(data => {
+                    podcastList.innerHTML = '';
+                    
+                    if (data.length === 0) {
+                        podcastList.innerHTML = '<div class="text-center py-3">No speakers found for this podcast.</div>';
+                        return;
+                    }
+                    
+                    const speakersHeader = document.createElement('div');
+                    speakersHeader.className = 'mb-2 mt-2';
+                    speakersHeader.innerHTML = '<h6>Select speakers from this podcast:</h6>';
+                    podcastList.appendChild(speakersHeader);
+                    
+                    data.forEach(speaker => {
+                        const speakerItem = document.createElement('button');
+                        speakerItem.type = 'button';
+                        speakerItem.className = 'btn btn-outline-primary m-1';
+                        speakerItem.textContent = speaker;
+                        
+                        speakerItem.addEventListener('click', function() {
+                            addSpeaker(speaker);
+                        });
+                        
+                        podcastList.appendChild(speakerItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching speakers:', error);
+                    podcastList.innerHTML = '<div class="text-center py-3">Error loading speakers. Please try again.</div>';
+                });
+        }
+        
+        // Event listeners
+        addTopicBtn.addEventListener('click', function() {
+            addTopic(topicInput.value);
+        });
+        
+        topicInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTopic(topicInput.value);
+            }
+        });
+        
+        addSpeakerBtn.addEventListener('click', function() {
+            addSpeaker(speakerInput.value);
+        });
+        
+        speakerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSpeaker(speakerInput.value);
+            }
+        });
+        
+        searchPodcastBtn.addEventListener('click', function() {
+            searchPodcasts(podcastSearch.value);
+        });
+        
+        podcastSearch.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                searchPodcasts(podcastSearch.value);
+            }
+        });
+        
+        // Toggle get recommendations button based on selected topics
+        function toggleGetRecommendationsButton() {
+            const topics = Array.from(selectedTopics.querySelectorAll('.topic-badge'));
+            if (topics.length > 0) {
+                getRecommendationsBtn.style.display = 'inline-block';
+            } else {
+                getRecommendationsBtn.style.display = 'none';
+                // Hide recommendation sections if no topics selected
+                recommendedPodcastsSection.style.display = 'none';
+                recommendedSpeakersSection.style.display = 'none';
+            }
+        }
+        
+        // Get recommendations based on selected topics
+        function getRecommendations() {
+            const topics = Array.from(selectedTopics.querySelectorAll('.topic-badge'))
+                .map(badge => badge.dataset.topic);
+            
+            if (topics.length === 0) return;
+            
+            // Show loading state
+            recommendedPodcastsSection.style.display = 'block';
+            recommendedPodcasts.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading recommendations...</p></div>';
+            
+            recommendedSpeakersSection.style.display = 'block';
+            recommendedSpeakers.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Loading recommendations...</p></div>';
+            
+            // Pick the first topic for recommendations (can be enhanced to use multiple topics)
+            const selectedTopic = topics[0];
+            
+            // Fetch recommendations from API
+            fetch(`/api/recommendations?topic=${encodeURIComponent(selectedTopic)}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Handle podcast recommendations
+                    renderRecommendedPodcasts(data.podcasts);
+                    
+                    // Handle speaker recommendations
+                    renderRecommendedSpeakers(data.speakers);
+                })
+                .catch(error => {
+                    console.error('Error getting recommendations:', error);
+                    recommendedPodcasts.innerHTML = '<div class="text-center py-3">Error loading recommendations. Please try again.</div>';
+                    recommendedSpeakers.innerHTML = '<div class="text-center py-3">Error loading recommendations. Please try again.</div>';
+                });
+        }
+        
+        // Render recommended podcasts
+        function renderRecommendedPodcasts(podcasts) {
+            recommendedPodcasts.innerHTML = '';
+            
+            if (podcasts.length === 0) {
+                recommendedPodcasts.innerHTML = '<div class="text-center py-3">No podcast recommendations found. Try a different topic.</div>';
+                return;
+            }
+            
+            podcasts.forEach(podcast => {
+                const podcastItem = document.createElement('div');
+                podcastItem.className = 'list-group-item list-group-item-action d-flex gap-3 py-3';
+                podcastItem.dataset.podcastId = podcast.id;
+                
+                // Get reliability badge class based on reliability rating
+                const reliabilityBadgeClass = podcast.reliability && podcast.reliability.toLowerCase().includes('high') ? 
+                    'bg-success' : 'bg-secondary';
+                
+                // Format the podcast item HTML with reliability information
+                podcastItem.innerHTML = `
+                    <img src="${podcast.image || 'https://via.placeholder.com/100'}" alt="${podcast.title}" width="60" height="60" class="rounded flex-shrink-0">
+                    <div class="d-flex gap-2 w-100 justify-content-between">
+                        <div>
+                            <h6 class="mb-0">${podcast.title}
+                                <span class="badge ${reliabilityBadgeClass} ms-2" title="Reliability rating">
+                                    <i class="bi bi-shield-check me-1"></i>${podcast.reliability || 'Unrated'}
+                                </span>
+                            </h6>
+                            <p class="mb-0 opacity-75">${podcast.publisher || 'Unknown publisher'}</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary view-speakers-btn">View Speakers</button>
+                    </div>
+                `;
+                
+                // Add event listener for the View Speakers button
+                const viewSpeakersBtn = podcastItem.querySelector('.view-speakers-btn');
+                viewSpeakersBtn.addEventListener('click', function() {
+                    fetchPodcastSpeakers(podcast.id);
+                });
+                
+                recommendedPodcasts.appendChild(podcastItem);
+            });
+        }
+        
+        // Render recommended speakers
+        function renderRecommendedSpeakers(speakers) {
+            recommendedSpeakers.innerHTML = '';
+            
+            if (speakers.length === 0) {
+                recommendedSpeakers.innerHTML = '<div class="text-center py-3">No speaker recommendations found. Try a different topic.</div>';
+                return;
+            }
+            
+            // First, create a title for the section that explains the reliability indicators
+            const reliabilityInfo = document.createElement('div');
+            reliabilityInfo.className = 'mb-3 small text-muted';
+            reliabilityInfo.innerHTML = '<i class="bi bi-info-circle me-1"></i> Speaker reliability is indicated by color: <span class="badge bg-success me-1">High reliability</span> <span class="badge bg-secondary me-1">Medium reliability</span>';
+            recommendedSpeakers.appendChild(reliabilityInfo);
+            
+            const speakersContainer = document.createElement('div');
+            speakersContainer.className = 'speaker-recommendations';
+            
+            speakers.forEach(speaker => {
+                const speakerItem = document.createElement('div');
+                speakerItem.className = 'speaker-card mb-2 me-2 d-inline-block';
+                speakerItem.dataset.speaker = speaker.name;
+                
+                // Determine badge color based on reliability
+                const reliabilityClass = speaker.reliability && speaker.reliability.toLowerCase().includes('high') ? 
+                    'border-success' : 'border-secondary';
+                
+                // Format the speaker badge HTML with expertise and reliability
+                speakerItem.innerHTML = `
+                    <div class="card ${reliabilityClass}" style="width: 18rem; max-width: 100%;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="card-title mb-1">${speaker.name}</h6>
+                                <button class="btn btn-sm btn-outline-primary add-speaker">
+                                    <i class="bi bi-plus-circle"></i> Add
+                                </button>
+                            </div>
+                            ${speaker.expertise ? `<p class="card-text small mb-1"><strong>Expertise:</strong> ${speaker.expertise}</p>` : ''}
+                            ${speaker.reliability ? `<p class="card-text small mb-2"><strong>Reliability:</strong> <span class="badge ${speaker.reliability.toLowerCase().includes('high') ? 'bg-success' : 'bg-secondary'} me-1">${speaker.reliability}</span></p>` : ''}
+                            ${speaker.podcast_title ? `<p class="card-text small text-muted"><i class="bi bi-mic"></i> ${speaker.podcast_title}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listener to add the speaker
+                const addBtn = speakerItem.querySelector('.add-speaker');
+                addBtn.addEventListener('click', function() {
+                    addSpeaker(speaker.name);
+                });
+                
+                speakersContainer.appendChild(speakerItem);
+            });
+            
+            recommendedSpeakers.appendChild(speakersContainer);
+        }
+        
+        // Add event listener to get recommendations button
+        getRecommendationsBtn.addEventListener('click', function() {
+            getRecommendations();
+        });
+        
+        // Add suggested topics
+        document.querySelectorAll('.suggested-topic').forEach(topic => {
+            topic.addEventListener('click', function() {
+                addTopic(this.dataset.topic);
+                // Ensure hidden inputs are updated for form submission
+                updateHiddenInputs();
+            });
+        });
+        
+        // Initialize the UI state
+        toggleGetRecommendationsButton();
+        
+        // Initialize with any existing preferences from the server
+        function initializeExistingPreferences() {
+            // This function would typically be populated with server-side data
+            // For now, we'll just make sure the UI is consistent
+            updateHiddenInputs();
+        }
+        
+        // Call initialization
+        initializeExistingPreferences();
+    });
+</script>
+{% endblock %}

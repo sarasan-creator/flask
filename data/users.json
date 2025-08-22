@@ -1,0 +1,12 @@
+{
+  "1": {
+    "username": "sylo rai",
+    "email": "sylorai03@gmail.com",
+    "password_hash": "pbkdf2:sha256:1000000$HX4J2tifpPqDHE7d$fdbc6223b26a1fb6168b5c42cc21d73f242b5e7a73a9941ead25e743261985ff"
+  },
+  "2": {
+    "username": "sylo",
+    "email": "sylodoesthat@gmail.com",
+    "password_hash": "pbkdf2:sha256:1000000$eMnArgqSdVo4fzs4$6c520b8ebf40ed5ac6b284bce2a91576e7e17595364c70e8b3da33e28102cd0d"
+  }
+}

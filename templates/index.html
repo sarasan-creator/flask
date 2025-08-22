@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Personalized Podcast Digest - Home{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-lg-6">
+        <h1 class="display-4 fw-bold mb-3">Listen to what matters to you</h1>
+        <p class="lead mb-4">
+            Save time by filtering podcasts to only hear segments about topics and speakers you care about.
+        </p>
+        <div class="d-grid gap-2 d-md-flex">
+            {% if current_user.is_authenticated %}
+            <a href="/preferences" class="btn btn-primary btn-lg px-4 me-md-2">
+                <i class="bi bi-gear me-2"></i>Set Your Preferences
+            </a>
+            <a href="/playlist" class="btn btn-outline-primary btn-lg px-4">
+                <i class="bi bi-play-circle me-2"></i>Go to Playlist
+            </a>
+            {% else %}
+            <a href="/login" class="btn btn-primary btn-lg px-4 me-md-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </a>
+            <a href="/register" class="btn btn-outline-primary btn-lg px-4">
+                <i class="bi bi-person-plus me-2"></i>Register
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+        <img src="https://cdn.pixabay.com/photo/2021/01/05/07/03/podcast-5889465_1280.png" alt="Podcast Illustration" class="img-fluid" style="max-height: 400px;">
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="section-title">How It Works</h2>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 p-4">
+            <div class="text-center mb-3">
+                <i class="bi bi-list-check text-primary" style="font-size: 3rem;"></i>
+            </div>
+            <h3 class="h4 text-center">1. Select Your Preferences</h3>
+            <p class="text-muted">
+                Choose your favorite topics and speakers that you're interested in hearing about.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 p-4">
+            <div class="text-center mb-3">
+                <i class="bi bi-search text-primary" style="font-size: 3rem;"></i>
+            </div>
+            <h3 class="h4 text-center">2. We Find Relevant Content</h3>
+            <p class="text-muted">
+                Our AI analyzes podcast transcripts to identify segments that match your preferences.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 p-4">
+            <div class="text-center mb-3">
+                <i class="bi bi-headphones text-primary" style="font-size: 3rem;"></i>
+            </div>
+            <h3 class="h4 text-center">3. Listen to Your Digest</h3>
+            <p class="text-muted">
+                Enjoy a personalized playlist featuring only the content you care about.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="section-title">Why Use Personalized Podcast Digest?</h2>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5 mb-3"><i class="bi bi-clock me-2 text-primary"></i>Save Time</h3>
+                <p class="card-text">
+                    Stop wasting time on irrelevant content. Our app filters out the noise and delivers only what matters to you.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5 mb-3"><i class="bi bi-bullseye me-2 text-primary"></i>Stay Focused</h3>
+                <p class="card-text">
+                    Get straight to the topics and speakers you care about without distractions.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5 mb-3"><i class="bi bi-graph-up me-2 text-primary"></i>Discover More</h3>
+                <p class="card-text">
+                    Find relevant segments across multiple podcasts that you might have otherwise missed.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5 mb-3"><i class="bi bi-person-check me-2 text-primary"></i>Personalized Experience</h3>
+                <p class="card-text">
+                    Your preferences drive the content selection, creating a truly personalized listening experience.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5 mb-5">
+    <h2 class="section-title">Ready to get started?</h2>
+    <a href="/preferences" class="btn btn-primary btn-lg px-5 py-3 mt-3">
+        <i class="bi bi-gear me-2"></i>Set Up Your Preferences
+    </a>
+</div>
+{% endblock %}

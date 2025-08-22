@@ -1,0 +1,690 @@
+{% extends 'base.html' %}
+
+{% block title %}Personalized Podcast Digest - Your Playlist{% endblock %}
+
+{% block extra_css %}
+<style>
+    .player-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .player-artwork {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .player-artwork:hover {
+        transform: scale(1.03);
+    }
+    
+    .player-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 1.5rem 0;
+    }
+    
+    .player-controls button {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 0.5rem;
+        transition: all 0.2s;
+    }
+    
+    .player-controls button:hover {
+        background-color: #5a4ecc;
+        transform: scale(1.05);
+    }
+    
+    .player-controls .btn-sm {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .progress-container {
+        width: 100%;
+        margin: 1rem 0;
+    }
+    
+    .progress-bar-custom {
+        height: 6px;
+        background-color: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    
+    .progress-bar-fill {
+        height: 100%;
+        background-color: var(--primary-color);
+        width: 0%;
+        transition: width 0.1s linear;
+    }
+    
+    .time-display {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 0.5rem;
+    }
+    
+    .segment-list {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+    
+    .segment-item {
+        background-color: white;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--primary-color);
+        transition: all 0.2s;
+        cursor: pointer;
+        display: flex;
+        gap: 12px;
+    }
+    
+    .segment-thumbnail {
+        width: 60px;
+        height: 60px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+    
+    .segment-content {
+        flex: 1;
+    }
+    
+    .segment-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .segment-item.active {
+        background-color: #f0f4ff;
+        border-left-color: var(--accent-color);
+    }
+    
+    .segment-time {
+        color: var(--primary-color);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .segment-podcast {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+    
+    .segment-summary {
+        margin-top: 0.5rem;
+        font-style: italic;
+        color: #64748b;
+    }
+    
+    .empty-playlist {
+        text-align: center;
+        padding: 3rem;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .empty-playlist i {
+        font-size: 4rem;
+        color: var(--secondary-color);
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="section-title">Your Personalized Playlist</h1>
+        <p class="lead">
+            Listen to podcast segments tailored to your preferences.
+        </p>
+    </div>
+</div>
+
+{% if playlist %}
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="player-container">
+            <div class="row align-items-center">
+                <div class="col-md-5 text-center mb-4 mb-md-0">
+                    <img src="https://podcastindex.org/images/no-podcast-image.png" id="currentArtwork" alt="Podcast Artwork" class="player-artwork" onerror="this.src='https://via.placeholder.com/300?text=Podcast';">
+                </div>
+                <div class="col-md-7">
+                    <h3 id="currentTitle" class="h4 mb-2">Select a segment to play</h3>
+                    <p id="currentPodcast" class="text-muted mb-3">-</p>
+                    
+                    <div class="player-controls">
+                        <button type="button" id="prevBtn" class="btn-sm">
+                            <i class="bi bi-skip-backward-fill"></i>
+                        </button>
+                        <button type="button" id="rewindBtn" class="btn-sm">
+                            <i class="bi bi-rewind-fill"></i>
+                        </button>
+                        <button type="button" id="playBtn">
+                            <i class="bi bi-play-fill"></i>
+                        </button>
+                        <button type="button" id="forwardBtn" class="btn-sm">
+                            <i class="bi bi-fast-forward-fill"></i>
+                        </button>
+                        <button type="button" id="nextBtn" class="btn-sm">
+                            <i class="bi bi-skip-forward-fill"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar-custom" id="progressBar">
+                            <div class="progress-bar-fill" id="progressFill"></div>
+                        </div>
+                        <div class="time-display">
+                            <span id="currentTime">0:00</span>
+                            <span id="totalTime">0:00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="volume-container d-flex align-items-center mt-3">
+                        <button type="button" id="muteBtn" class="btn btn-sm me-2">
+                            <i class="bi bi-volume-up-fill"></i>
+                        </button>
+                        <input type="range" class="form-range" id="volumeControl" min="0" max="1" step="0.1" value="0.7">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hidden audio element -->
+            <audio id="audioPlayer" preload="auto" controls style="display: none;"></audio>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 mb-0">Playlist Details</h3>
+            <form id="refreshPlaylistForm" action="/api/playlist/refresh" method="post" class="d-inline">
+                <button id="refreshPlaylistBtn" type="button" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Playlist
+                </button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <p><strong>Created:</strong> {{ playlist.created_at }}</p>
+                <p><strong>Total Duration:</strong> <span id="playlistDuration">{{ playlist.duration }}</span> seconds</p>
+                <p class="mb-0"><strong>Playlist ID:</strong> {{ playlist.id }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-5">
+        <h3 class="h5 mb-3">Segments in Your Playlist</h3>
+        
+        <div class="segment-list">
+            {% if playlist.segments is defined %}
+                {% for segment in playlist.segments %}
+                <div class="segment-item" data-segment-index="{{ loop.index0 }}">
+                    <img class="segment-thumbnail" src="{{ segment.image|default('https://podcastindex.org/images/no-podcast-image.png') }}" alt="{{ segment.podcast_title|default('Podcast') }} artwork" onerror="this.src='https://via.placeholder.com/60?text=Podcast';">
+                    <div class="segment-content">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="mb-1">{{ segment.title|default('Untitled Segment') }}</h5>
+                            <span class="segment-time">{{ segment.start|int // 60 }}:{{ '%02d'|format(segment.start|int % 60) }} - {{ segment.end|int // 60 }}:{{ '%02d'|format(segment.end|int % 60) }}</span>
+                        </div>
+                        <p class="segment-podcast mb-1">{{ segment.podcast_title|default('Unknown Podcast') }}</p>
+                        <p class="segment-summary">{{ segment.summary|default('No summary available') }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">No segments available in this playlist.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="empty-playlist">
+    <i class="bi bi-music-note-list"></i>
+    <h3 class="h4 mb-3">No Playlist Available</h3>
+    <p class="text-muted mb-4">
+        You don't have any personalized playlist yet. Set your preferences to generate a playlist.
+    </p>
+    <a href="/preferences" class="btn btn-primary btn-lg">
+        <i class="bi bi-gear me-2"></i>Set Your Preferences
+    </a>
+</div>
+{% endif %}
+
+<!-- Notification container -->
+<div id="notificationContainer" class="position-fixed bottom-0 end-0 p-3" style="z-index: 5"></div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Store playlist data for JavaScript -->
+<script id="playlistData" type="application/json">
+{{ playlist|tojson }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if playlist data exists
+        if (document.getElementById('playlistData')) {
+        // Audio player functionality
+        const audioPlayer = document.getElementById('audioPlayer');
+        let currentSegmentIndex = -1;
+        let isPlaying = false;
+        
+        // Player elements
+        const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const rewindBtn = document.getElementById('rewindBtn');
+        const forwardBtn = document.getElementById('forwardBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const currentTime = document.getElementById('currentTime');
+        const totalTime = document.getElementById('totalTime');
+        const currentTitle = document.getElementById('currentTitle');
+        const currentPodcast = document.getElementById('currentPodcast');
+        const currentArtwork = document.getElementById('currentArtwork');
+        const muteBtn = document.getElementById('muteBtn');
+        const volumeControl = document.getElementById('volumeControl');
+        
+        // Get segments data
+        let segments = [];
+        let allSegments = [];
+        
+        try {
+            const playlistData = JSON.parse(document.getElementById('playlistData').textContent);
+            
+            // Check if playlist has segments directly
+            if (playlistData.segments && Array.isArray(playlistData.segments)) {
+                // Process segments directly from playlist object
+                playlistData.segments.forEach((segment, index) => {
+                    allSegments.push({
+                        title: segment.title || 'Untitled Segment',
+                        podcast: segment.podcast_title || 'Unknown Podcast',
+                        start: segment.start,
+                        end: segment.end,
+                        summary: segment.summary || 'No summary available',
+                        audio_url: `/audio/segment/${segment.podcast_id || 'unknown'}/${segment.episode_id || 'unknown'}/${index}`,
+                        image: segment.image || 'https://podcastindex.org/images/no-podcast-image.png',
+                        podcast_id: segment.podcast_id,
+                        episode_id: segment.episode_id,
+                        segment_id: index
+                    });
+                });
+            }
+            
+            segments = allSegments;
+        } catch (e) {
+            console.error('Error parsing playlist data:', e);
+        }
+        
+        // Format time function
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Update player display
+        function updatePlayerDisplay() {
+            if (currentSegmentIndex >= 0 && currentSegmentIndex < segments.length) {
+                const segment = segments[currentSegmentIndex];
+                currentTitle.textContent = segment.title;
+                currentPodcast.textContent = segment.podcast;
+                currentArtwork.src = segment.image;
+                
+                // Update active segment in list
+                document.querySelectorAll('.segment-item').forEach((item, idx) => {
+                    if (idx === currentSegmentIndex) {
+                        item.classList.add('active');
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+                
+                // Update play button icon
+                playBtn.innerHTML = isPlaying ? '<i class="bi bi-pause-fill"></i>' : '<i class="bi bi-play-fill"></i>';
+            }
+        }
+        
+        // Play segment function
+        function playSegment(index) {
+            if (index >= 0 && index < segments.length) {
+                currentSegmentIndex = index;
+                const segment = segments[index];
+                
+                // Update display first
+                updatePlayerDisplay();
+                
+                // Add loading indicator
+                currentTitle.innerHTML = `<span>${segment.title} <small class="text-muted">(Loading...)</small></span>`;
+                
+                // Make sure the audio URL is absolute
+                let audioUrl = segment.audio_url;
+                if (!audioUrl.startsWith('http')) {
+                    // Get the current domain
+                    const domain = window.location.origin;
+                    if (!audioUrl.startsWith('/')) {
+                        audioUrl = '/' + audioUrl;
+                    }
+                    audioUrl = domain + audioUrl;
+                }
+                
+                // Log the audio URL for debugging
+                console.log('Attempting to play:', audioUrl);
+                
+                // Create an audio element dynamically to avoid browser restrictions
+                const tempAudio = new Audio();
+                tempAudio.src = audioUrl;
+                tempAudio.controls = true;
+                
+                // Set up error handling
+                tempAudio.onerror = function(e) {
+                    console.error('Audio error:', e);
+                    showNotification('Error loading audio. Trying alternate method...', 'warning');
+                    
+                    // Fall back to the original audio player
+                    audioPlayer.src = audioUrl;
+                    try {
+                        audioPlayer.play();
+                    } catch (err) {
+                        console.error('Fallback play error:', err);
+                        showNotification('Could not play audio. Opening in new window.', 'danger');
+                        window.open(audioUrl, '_blank');
+                    }
+                };
+                
+                // Set up success handling
+                tempAudio.onloadeddata = function() {
+                    // Audio loaded successfully, now try to play
+                    const playPromise = tempAudio.play();
+                    
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            // Playback started successfully
+                            isPlaying = true;
+                            // Update the activeAudio reference to the temp audio element
+                            activeAudio = tempAudio;
+                            
+                            // Set up event listeners on the temp audio
+                            tempAudio.addEventListener('timeupdate', updateProgress);
+                            tempAudio.addEventListener('ended', playNext);
+                            tempAudio.addEventListener('play', () => {
+                                isPlaying = true;
+                                updatePlayerDisplay();
+                            });
+                            tempAudio.addEventListener('pause', () => {
+                                isPlaying = false;
+                                updatePlayerDisplay();
+                            });
+                            
+                            updatePlayerDisplay();
+                            
+                            // Add the audio element to the page
+                            const container = document.querySelector('.player-container');
+                            container.appendChild(tempAudio);
+                            tempAudio.style.display = 'none';
+                            
+                            showNotification('Playback started successfully!', 'success');
+                        }).catch(error => {
+                            console.error('Play promise error:', error);
+                            showNotification(`Couldn't autoplay: ${error.message}. Click play again.`, 'warning');
+                            
+                            // Add the audio control visibly for user to click
+                            tempAudio.style.display = 'block';
+                            const container = document.querySelector('.player-container');
+                            container.appendChild(tempAudio);
+                        });
+                    }
+                };
+                
+                // Reset the current time
+                tempAudio.currentTime = 0;
+            }
+        }
+        
+        // Track the currently active audio element (either audioPlayer or a temp audio element)
+        let activeAudio = audioPlayer;
+        
+        // Toggle play/pause
+        function togglePlay() {
+            if (currentSegmentIndex === -1 && segments.length > 0) {
+                // If no segment is selected, play the first one
+                playSegment(0);
+                return;
+            }
+            
+            if (isPlaying) {
+                // Pause the active audio element
+                activeAudio.pause();
+                isPlaying = false;
+            } else {
+                // Try to play the active audio element
+                const playPromise = activeAudio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        isPlaying = true;
+                    }).catch(error => {
+                        console.error('Error playing audio:', error);
+                        showNotification('Playback error. Try clicking the segment again.', 'warning');
+                    });
+                }
+            }
+            
+            updatePlayerDisplay();
+        }
+        
+        // Play next segment
+        function playNext() {
+            if (currentSegmentIndex < segments.length - 1) {
+                playSegment(currentSegmentIndex + 1);
+            }
+        }
+        
+        // Play previous segment
+        function playPrevious() {
+            if (currentSegmentIndex > 0) {
+                playSegment(currentSegmentIndex - 1);
+            }
+        }
+        
+        // Seek forward
+        function seekForward() {
+            audioPlayer.currentTime = Math.min(audioPlayer.currentTime + 10, audioPlayer.duration);
+        }
+        
+        // Seek backward
+        function seekBackward() {
+            audioPlayer.currentTime = Math.max(audioPlayer.currentTime - 10, 0);
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            if (audioPlayer.duration) {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = `${progress}%`;
+                currentTime.textContent = formatTime(audioPlayer.currentTime);
+                totalTime.textContent = formatTime(audioPlayer.duration);
+            }
+        }
+        
+        // Seek to position in progress bar
+        function seekToPosition(e) {
+            if (progressBar && audioPlayer && audioPlayer.duration) {
+                const rect = progressBar.getBoundingClientRect();
+                const pos = (e.clientX - rect.left) / rect.width;
+                audioPlayer.currentTime = pos * audioPlayer.duration;
+            }
+        }
+        
+        // Toggle mute
+        function toggleMute() {
+            audioPlayer.muted = !audioPlayer.muted;
+            muteBtn.innerHTML = audioPlayer.muted ? 
+                '<i class="bi bi-volume-mute-fill"></i>' : 
+                '<i class="bi bi-volume-up-fill"></i>';
+        }
+        
+        // Set volume
+        function setVolume() {
+            audioPlayer.volume = volumeControl.value;
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show`;
+            notification.setAttribute('role', 'alert');
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            const container = document.getElementById('notificationContainer');
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+        
+        // Format playlist duration
+        const playlistDuration = document.getElementById('playlistDuration');
+        if (playlistDuration) {
+            const duration = parseInt(playlistDuration.textContent);
+            if (!isNaN(duration)) {
+                const hours = Math.floor(duration / 3600);
+                const minutes = Math.floor((duration % 3600) / 60);
+                
+                let formattedDuration = '';
+                if (hours > 0) {
+                    formattedDuration += `${hours} hour${hours > 1 ? 's' : ''} `;
+                }
+                formattedDuration += `${minutes} minute${minutes > 1 ? 's' : ''}`;
+                
+                playlistDuration.textContent = formattedDuration;
+            }
+        }
+        
+        // Add event listeners
+        if (playBtn) playBtn.addEventListener('click', togglePlay);
+        if (prevBtn) prevBtn.addEventListener('click', playPrevious);
+        if (nextBtn) nextBtn.addEventListener('click', playNext);
+        if (rewindBtn) rewindBtn.addEventListener('click', seekBackward);
+        if (forwardBtn) forwardBtn.addEventListener('click', seekForward);
+        if (progressBar) progressBar.addEventListener('click', seekToPosition);
+        if (muteBtn) muteBtn.addEventListener('click', toggleMute);
+        if (volumeControl) volumeControl.addEventListener('input', setVolume);
+        
+        // Audio element event listeners
+        if (audioPlayer) {
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            audioPlayer.addEventListener('ended', playNext);
+            audioPlayer.addEventListener('play', () => {
+                isPlaying = true;
+                updatePlayerDisplay();
+            });
+            audioPlayer.addEventListener('pause', () => {
+                isPlaying = false;
+                updatePlayerDisplay();
+            });
+        }
+        
+        // Segment item click events
+        document.querySelectorAll('.segment-item').forEach((item, index) => {
+            item.addEventListener('click', function() {
+                playSegment(parseInt(this.getAttribute('data-segment-index')));
+            });
+        });
+        
+        // Add refresh playlist button functionality
+        const refreshBtn = document.getElementById('refreshPlaylistBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', function() {
+                // Show loading state
+                this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Refreshing...';
+                this.disabled = true;
+                
+                // Submit the form
+                document.getElementById('refreshPlaylistForm').submit();
+            });
+        }
+        
+        // Initialize with first segment if available
+        if (segments.length > 0) {
+            const segment = segments[0];
+            if (segment.end && segment.start) {
+                const duration = segment.end - segment.start;
+                if (totalTime) totalTime.textContent = formatTime(duration);
+            }
+            
+            // Pre-load artwork to ensure it's ready
+            if (segment.image) {
+                const preloadImg = new Image();
+                preloadImg.src = segment.image;
+                preloadImg.onload = function() {
+                    console.log('Artwork preloaded successfully');
+                    // Update the current artwork
+                    if (currentArtwork) {
+                        currentArtwork.src = segment.image;
+                    }
+                };
+                preloadImg.onerror = function() {
+                    console.warn('Failed to preload artwork, using fallback');
+                    // Use fallback image
+                    if (currentArtwork) {
+                        currentArtwork.src = 'https://podcastindex.org/images/no-podcast-image.png';
+                    }
+                };
+            }
+            
+            // Log available segments for debugging
+            console.log(`Found ${segments.length} segments in playlist`);
+            
+            // Pre-select the first segment
+            currentSegmentIndex = 0;
+            updatePlayerDisplay();
+            
+            // Add click listeners to all segment items
+            document.querySelectorAll('.segment-item').forEach((item, index) => {
+                item.addEventListener('click', function() {
+                    const segIndex = parseInt(this.getAttribute('data-segment-index'));
+                    console.log(`Segment ${segIndex} clicked`);
+                    playSegment(segIndex);
+                });
+            });
+        } else {
+            console.warn('No segments found in the playlist');
+            showNotification('No segments available to play', 'warning');
+        }
+        }
+    });
+</script>
+{% endblock %}
